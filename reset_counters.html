@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>Reset Bill Counters — Prismatic</title>
+  <style>
+    body { font-family: sans-serif; background: #f0f4f4; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+    .box { background: #fff; border-radius: 16px; padding: 40px; max-width: 420px; width: 100%; box-shadow: 0 8px 32px rgba(0,0,0,.1); text-align: center; }
+    .logo { width: 56px; height: 56px; background: #086765; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 700; color: #fff; margin: 0 auto 16px; font-family: Georgia, serif; }
+    h2 { font-size: 18px; color: #111827; margin-bottom: 6px; }
+    p  { font-size: 13px; color: #6b7280; margin-bottom: 28px; line-height: 1.6; }
+    .btn { width: 100%; padding: 14px; background: #086765; color: #fff; border: none; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .btn:hover { background: #054f4d; }
+    .result { margin-top: 20px; padding: 14px; border-radius: 10px; font-size: 13px; font-weight: 600; display: none; }
+    .result.success { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+  </style>
+</head>
+<body>
+<div class="box">
+  <div class="logo">P</div>
+  <h2>Reset Bill Counters</h2>
+  <p>This will reset all invoice number counters to zero.<br>Next bill will start from <strong>PPP-001</strong> again.</p>
+  <button class="btn" onclick="doReset()">🔄 Reset All Counters</button>
+  <div class="result success" id="result"></div>
+</div>
+
+<script>
+function doReset() {
+  let count = 0;
+  Object.keys(localStorage).forEach(key => {
+    if (key.startsWith('ppp_') && key !== 'ppp_inventory') {
+      localStorage.removeItem(key);
+      count++;
+    }
+  });
+  const el = document.getElementById('result');
+  el.textContent = '✅ Done! ' + count + ' counter(s) reset. Next invoice will be PPP-001.';
+  el.style.display = 'block';
+}
+</script>
+</body>
+</html>

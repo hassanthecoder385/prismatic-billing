@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Prismatic — Billing System</title>
+
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Playfair+Display:wght@600;700&family=DM+Mono&display=swap" rel="stylesheet"/>
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════
+     HEADER
+════════════════════════════════════════ -->
+<header class="header">
+  <div class="header-brand">
+    <div class="header-logo">P</div>
+    <div>
+      <div class="header-title">Prismatic Printers &amp; Publishers</div>
+      <div class="header-sub">Digital Billing System</div>
+    </div>
+  </div>
+  <div class="header-badge">📋 POS Terminal</div>
+</header>
+
+<!-- ════════════════════════════════════════
+     BILL TYPE SELECTOR
+════════════════════════════════════════ -->
+<div class="bill-type-bar">
+  <button class="bill-type-btn active" id="btn-shop" onclick="switchBillType('shop')">
+    <span class="bill-type-icon">🏪</span> Shop Bill
+  </button>
+  <button class="bill-type-btn" id="btn-online" onclick="switchBillType('online')">
+    <span class="bill-type-icon">🚚</span> Online Delivery Bill
+  </button>
+</div>
+
+<!-- ════════════════════════════════════════
+     MAIN LAYOUT
+════════════════════════════════════════ -->
+<main class="main">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+
+    <!-- ── STEP 1: SCHOOLS ── -->
+    <div class="card" id="schools-card">
+      <div class="card-header">
+        <div class="card-header-icon">🏫</div>
+        <div>
+          <div class="card-header-title">Select a school.</div>
+          <div class="card-header-sub">Choose a school, then select a class and view the books.</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div id="schools-grid" class="schools-grid">
+          <div class="loading">
+            <div class="spinner"></div><br>Loading schools…
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: CLASSES ── -->
+    <div class="card" id="classes-card" style="display:none">
+      <div class="card-header">
+        <button class="back-btn" onclick="goToSchools()">&#8592; Back</button>
+        <div class="card-header-icon">📚</div>
+        <div>
+          <div class="card-header-title">Select a Class</div>
+          <div class="card-header-sub" id="classes-school-name">School</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="step-breadcrumb">
+          <span class="step-active" onclick="goToSchools()">Schools</span>
+          <span class="sep">›</span>
+          <span id="bc-school">—</span>
+        </div>
+        <div id="classes-container"></div>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: BOOKS ── -->
+    <div class="card" id="books-card" style="display:none">
+      <div class="card-header">
+        <button class="back-btn" onclick="goToClasses()">&#8592; Back</button>
+        <div class="card-header-icon">📖</div>
+        <div>
+          <div class="card-header-title" id="books-class-title">Books List</div>
+          <div class="card-header-sub">Select items and add them to the bill</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="step-breadcrumb">
+          <span class="step-active" onclick="goToSchools()">Schools</span>
+          <span class="sep">›</span>
+          <span class="step-active" onclick="goToClasses()" id="bc-school2">—</span>
+          <span class="sep">›</span>
+          <span id="bc-class">—</span>
+        </div>
+        <div class="books-toolbar">
+          <button class="add-all-btn" onclick="addAllBooks()">📦 Add All</button>
+          <button class="filter-pill active" onclick="filterBooks('All', this)">All</button>
+          <button class="filter-pill" onclick="filterBooks('Textbook', this)">📖 Textbooks</button>
+          <button class="filter-pill" onclick="filterBooks('Notebook', this)">📓 Notebooks</button>
+          <button class="filter-pill" onclick="filterBooks('Stationery', this)">✏️ Stationery</button>
+        </div>
+        <div class="books-grid" id="books-grid"></div>
+      </div>
+    </div>
+
+  </div><!-- /left-panel -->
+
+  <!-- RIGHT PANEL: CART -->
+  <div class="right-panel">
+    <div class="cart-card">
+      <div class="cart-header">
+        <div class="cart-header-title">
+          🛒 Bill Items
+          <span class="cart-count" id="cart-count">0</span>
+        </div>
+      </div>
+
+      <div class="cart-items" id="cart-items">
+        <div class="cart-empty">
+          <div class="cart-empty-icon">🛒</div>
+          <p>No items available</p>
+          <small>Select some books to add to your bill</small>
+        </div>
+      </div>
+
+      <div class="cart-footer">
+        <div class="cart-total-row">
+          <span class="cart-total-label">Items</span>
+          <span class="cart-total-val" id="cart-items-count">0</span>
+        </div>
+        <div class="cart-total-row">
+          <span class="cart-total-label">Subtotal</span>
+          <span class="cart-total-val" id="cart-subtotal">PKR 0</span>
+        </div>
+        <div id="shipping-row" class="cart-total-row" style="display:none">
+          <span class="cart-total-label">Shipping</span>
+          <span class="cart-total-val" id="cart-shipping">PKR 0</span>
+        </div>
+        <div id="discount-row" class="cart-total-row" style="display:none">
+          <span class="cart-total-label" id="discount-label">Discount (10%)</span>
+          <span class="cart-total-val discount-val" id="cart-discount">- PKR 0</span>
+        </div>
+        <div class="cart-grand">
+          <span class="cart-grand-label">Total</span>
+          <span class="cart-grand-val" id="cart-total">PKR 0</span>
+        </div>
+        <div class="discount-btns">
+          <button class="disc-btn" id="disc-full-btn" onclick="toggleFullDiscount()">
+            🎓 Full Course Discount
+          </button>
+          <button class="disc-btn" id="disc-token-btn" onclick="openTokenModal()">
+            🎟 Token Discount
+          </button>
+          <button class="disc-btn" id="disc-manual-btn" onclick="toggleManualDiscount()">
+            ✏️ Manual Discount
+          </button>
+        </div>
+        <button class="print-btn" id="print-btn" onclick="openBillModal()" disabled>
+          🖨️ Generate Bill
+        </button>
+        <button class="clear-btn" onclick="clearCart()">🗑 Clear All</button>
+      </div>
+    </div>
+  </div><!-- /right-panel -->
+
+</main>
+
+<!-- ════════════════════════════════════════
+     MODAL: SHOP BILL
+════════════════════════════════════════ -->
+<div class="modal-backdrop" id="shop-modal">
+  <div class="modal">
+    <div class="modal-title">🏪 Shop Bill Details</div>
+    <div class="modal-sub">Enter customer details</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="shop-student-name">Student Name *</label>
+        <input class="form-input" id="shop-student-name" type="text" placeholder="Ahmed Khan" autocomplete="off"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="shop-contact">Contact Number *</label>
+        <input class="form-input" id="shop-contact" type="tel" placeholder="03XX-XXXXXXX"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="shop-class">Class / Grade</label>
+      <input class="form-input" id="shop-class" type="text" readonly/>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Payment Method *</label>
+      <div class="pay-checks">
+        <label class="pay-check">
+          <input type="radio" name="shop-payment" value="Cash" checked/>
+          <span class="pay-check-label">Cash</span>
+        </label>
+        <label class="pay-check">
+          <input type="radio" name="shop-payment" value="Easypaisa"/>
+          <span class="pay-check-label">Easypaisa</span>
+        </label>
+        <label class="pay-check">
+          <input type="radio" name="shop-payment" value="Bank Transfer"/>
+          <span class="pay-check-label">Bank Transfer</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" onclick="closeModal('shop-modal')">Cancel</button>
+      <button class="modal-btn-primary" onclick="generateShopBill()">🖨️ Print Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MODAL: ONLINE DELIVERY BILL
+════════════════════════════════════════ -->
+<div class="modal-backdrop" id="online-modal">
+  <div class="modal">
+    <div class="modal-title">🚚 Online Delivery Bill</div>
+    <div class="modal-sub">Enter customer and delivery details</div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label" for="online-student-name">Student Name *</label>
+        <input class="form-input" id="online-student-name" type="text" placeholder="Ahmed Khan" autocomplete="off"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="online-contact">Contact Number *</label>
+        <input class="form-input" id="online-contact" type="tel" placeholder="03XX-XXXXXXX"/>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="online-class">Class / Grade</label>
+      <input class="form-input" id="online-class" type="text" readonly/>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="online-address">Delivery Address *</label>
+      <input class="form-input" id="online-address" type="text" placeholder="House #, Street, Area, City"/>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="online-shipping">Shipping Charges (PKR)</label>
+      <input class="form-input" id="online-shipping" type="number" placeholder="200" min="0"
+             oninput="updateShippingPreview()"/>
+      <div class="shipping-note">⚡ Manually enter shipping charges</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Payment Method *</label>
+      <div class="pay-checks">
+        <label class="pay-check">
+          <input type="radio" name="online-payment" value="Cash" checked/>
+          <span class="pay-check-label">Cash</span>
+        </label>
+        <label class="pay-check">
+          <input type="radio" name="online-payment" value="Easypaisa"/>
+          <span class="pay-check-label">Easypaisa</span>
+        </label>
+        <label class="pay-check">
+          <input type="radio" name="online-payment" value="Bank Transfer"/>
+          <span class="pay-check-label">Bank Transfer</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" onclick="closeModal('online-modal')">Cancel</button>
+      <button class="modal-btn-primary" onclick="generateOnlineBill()">🖨️ Print Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     SCRIPTS (data pehle, phir app)
+════════════════════════════════════════ -->
+
+<!-- TOKEN DISCOUNT MODAL -->
+<div class="modal-backdrop" id="token-modal">
+  <div class="modal" style="max-width:380px">
+    <div class="modal-title">🎟 Token Discount</div>
+    <div class="modal-sub">Enter token number — it can only be used once and will expire after use</div>
+    <div class="form-group" style="margin-top:16px">
+      <label class="form-label">Token Number</label>
+      <input class="form-input" id="token-input" type="text"
+             placeholder="e.g. TKN-001"
+             style="letter-spacing:2px;font-weight:600;text-transform:uppercase"
+             oninput="this.value=this.value.toUpperCase()"
+             onkeydown="if(event.key==='Enter') applyToken()"/>
+    </div>
+    <div id="token-error" style="display:none;color:#dc2626;font-size:13px;
+         background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;
+         padding:10px 12px;margin-bottom:12px;text-align:center"></div>
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" onclick="closeModal('token-modal')">Cancel</button>
+      <button class="modal-btn-primary" onclick="applyToken()">🔓 Apply Token</button>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════════════
+     MODAL: MANUAL DISCOUNT
+════════════════════════════════════════ -->
+<div class="modal-backdrop" id="manual-discount-modal">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-title">✏️ Manual Discount</div>
+    <div class="modal-sub">Enter the discount in a fixed amount or percentage</div>
+
+    <div class="form-group" style="margin-top:16px">
+      <label class="form-label">Discount Type</label>
+      <select id="manual-disc-type" class="form-input" onchange="toggleManualDiscType()" style="cursor:pointer">
+        <option value="amount">Fixed Amount (PKR)</option>
+        <option value="percent">Percentage (%)</option>
+      </select>
+    </div>
+
+    <div id="manual-disc-amount-wrap" class="form-group">
+      <label class="form-label">Discount Amount (PKR)</label>
+      <input class="form-input" id="manual-disc-amount" type="number" min="1" placeholder="e.g. 500"
+             onkeydown="if(event.key==='Enter') applyManualDiscount()"/>
+    </div>
+
+    <div id="manual-disc-pct-wrap" class="form-group" style="display:none">
+      <label class="form-label">Discount Percentage (%)</label>
+      <input class="form-input" id="manual-disc-pct" type="number" min="1" max="99" placeholder="e.g. 15"
+             onkeydown="if(event.key==='Enter') applyManualDiscount()"/>
+    </div>
+
+    <div id="manual-disc-error" style="display:none;color:#dc2626;font-size:13px;
+         background:#fef2f2;border:1px solid #fca5a5;border-radius:8px;
+         padding:10px 12px;margin-bottom:4px;text-align:center"></div>
+
+    <div class="modal-actions">
+      <button class="modal-btn-cancel" onclick="closeModal('manual-discount-modal')">Cancel</button>
+      <button class="modal-btn-primary" onclick="applyManualDiscount()">✅ Apply Discount</button>
+    </div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
